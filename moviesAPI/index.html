@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <script src="https://unpkg.com/axios@1.13.2/dist/axios.min.js"></script>
+  </head>
+  <body>
+    <form>
+      <label for="movie">enter show title</label>
+      <input type="text" id="movie" placeholder="TV show title" />
+      <button>search</button>
+    </form>
+
+    <div id="displayShows"></div>
+    <script>
+      const form = document.querySelector("form");
+      const input = document.querySelector("input");
+      const displayImgs = document.querySelector("#displayShows");
+      console.dir(displayImgs);
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        //clearning the div from the previous search
+        while (displayImgs.firstChild) {
+          displayImgs.removeChild(displayImgs.firstChild);
+        }
+        findMovie(input.value);
+        input.value = "";
+      });
+
+      async function findMovie(input) {
+        try {
+          const response = await axios.get(
+            `https://api.tvmaze.com/search/shows?q=${input}`,
+          );
+          displayMovies(response.data);
+        } catch (e) {
+          console.log(e);
+        }
+      }
+      function displayMovies(data) {
+        const fragment = document.createDocumentFragment();
+
+        if (data.length) {
+          for (let show of data) {
+            if (show.show.image) {
+              // console.log(show.show.image.medium);
+              let img = document.createElement("img");
+              img.src = show.show.image.medium;
+              fragment.append(img);
+              console.log(fragment);
+            }
+          }
+          displayImgs.append(fragment);
+        }
+      }
+    </script>
+  </body>
+</html>
